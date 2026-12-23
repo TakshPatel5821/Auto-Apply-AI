@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/TakshPatel5821/Auto-Apply-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/TakshPatel5821/Auto-Apply-AI/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](.nvmrc)
+[![Node](https://img.shields.io/badge/node-%3E%3D20.19-brightgreen.svg)](.nvmrc)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](tsconfig.json)
 
 A full-stack, **single-user, local-first** AI job-application assistant. It scrapes jobs, scores them against your résumé, tailors a résumé and cover letter from your *real* facts (no hallucination), compiles them to PDF, auto-applies across 13+ ATS platforms with a human-in-the-loop safety net, and tracks everything — including reading application OTP codes and status emails straight from your Gmail.
@@ -102,7 +102,7 @@ Five core flows, the folder layout, every module's role, and the data model are 
 
 | Requirement | Version | Notes |
 | --- | --- | --- |
-| Node.js | ≥ 20 | See [`.nvmrc`](.nvmrc) |
+| Node.js | ≥ 20.19 | See [`.nvmrc`](.nvmrc) |
 | PostgreSQL | ≥ 14 | Or use the bundled Docker Compose service |
 | An AI provider | — | Anthropic, OpenAI, **or** local Ollama (no key needed) |
 | Tectonic | optional | Local LaTeX → PDF; falls back to Overleaf |
