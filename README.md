@@ -1,8 +1,8 @@
 # AI Job Application Agent
 
-[![CI](https://github.com/TakshPatel5821/ai-job-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/TakshPatel5821/ai-job-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/TakshPatel5821/Auto-Apply-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/TakshPatel5821/Auto-Apply-AI/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](.nvmrc)
+[![Node](https://img.shields.io/badge/node-%3E%3D20.19-brightgreen.svg)](.nvmrc)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](tsconfig.json)
 
 A full-stack, **single-user, local-first** AI job-application assistant. It scrapes jobs, scores them against your résumé, tailors a résumé and cover letter from your *real* facts (no hallucination), compiles them to PDF, auto-applies across 13+ ATS platforms with a human-in-the-loop safety net, and tracks everything — including reading application OTP codes and status emails straight from your Gmail.
@@ -13,13 +13,14 @@ A full-stack, **single-user, local-first** AI job-application assistant. It scra
 
 ## Table of Contents
 
-- [Screenshots](#screenshots)
+- [Demo](#demo)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Architecture](#architecture)
 - [Quick Start](#quick-start)
 - [Configuration](#configuration)
 - [Commands](#commands)
+- [MCP Server](#mcp-server)
 - [Deployment](#deployment)
 - [Project Structure](#project-structure)
 - [Troubleshooting](#troubleshooting)
@@ -31,17 +32,19 @@ A full-stack, **single-user, local-first** AI job-application assistant. It scra
 
 ---
 
-## Screenshots
+## Demo
 
-> _Screenshots pending. Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md)._
+**[Try the interactive walkthrough →](https://claude.ai/artifact/BD7CroGkVYDfe8aZHVsuWs)** Step through one real tailoring run, then try to make the model claim a skill the résumé doesn't have.
 
-| Dashboard | Job matching |
+The run uses the placeholder résumé in `config/resume.example.json` and a sample job; every output below comes from the repo's own FactBook, composers and validation gates.
+
+| Required skills vs. the FactBook | Templates write the letter |
 | --- | --- |
-| _`docs/images/dashboard.png`_ | _`docs/images/jobs.png`_ |
+| ![FactBook match](docs/images/factbook-match.png) | ![Tailored letter](docs/images/tailored-letter.png) |
 
-| Résumé diff | Apply run |
+| A fabricated skill is rejected | Apply with human handoff |
 | --- | --- |
-| _`docs/images/resume-diff.png`_ | _`docs/images/apply.png`_ |
+| ![Rejected fabrication](docs/images/rejected-fabrication.png) | ![Apply handoff](docs/images/apply-handoff.png) |
 
 ---
 
@@ -74,7 +77,7 @@ The tailoring pipeline never lets the model free-write your résumé. Your real 
 | Automation | Playwright (Chromium) |
 | Documents | LaTeX via Tectonic (local) or Overleaf; `pdf-parse` / `mammoth` for ingest |
 | Email | Gmail API (read-only OAuth2) |
-| Testing | Vitest (222 tests), linkedom for DOM fixtures |
+| Testing | Vitest (227 tests), linkedom for DOM fixtures |
 | Tooling | ESLint 9 (flat config), Prettier, Docker, GitHub Actions |
 
 ---
@@ -99,7 +102,7 @@ Five core flows, the folder layout, every module's role, and the data model are 
 
 | Requirement | Version | Notes |
 | --- | --- | --- |
-| Node.js | ≥ 20 | See [`.nvmrc`](.nvmrc) |
+| Node.js | ≥ 20.19 | See [`.nvmrc`](.nvmrc) |
 | PostgreSQL | ≥ 14 | Or use the bundled Docker Compose service |
 | An AI provider | — | Anthropic, OpenAI, **or** local Ollama (no key needed) |
 | Tectonic | optional | Local LaTeX → PDF; falls back to Overleaf |
@@ -108,8 +111,8 @@ Five core flows, the folder layout, every module's role, and the data model are 
 ### Install
 
 ```bash
-git clone https://github.com/TakshPatel5821/ai-job-agent.git
-cd ai-job-agent
+git clone https://github.com/TakshPatel5821/Auto-Apply-AI.git
+cd Auto-Apply-AI
 npm install
 npx playwright install chromium
 ```
@@ -203,9 +206,48 @@ npm run db:studio      # Prisma Studio
 npm run db:seed        # seed local user + defaults
 
 npm run agent          # CLI agent
-npm run mcp            # MCP server (stdio)
+npm run mcp            # MCP server (stdio) — see "MCP Server" below
 npm run auth:hash      # generate AUTH_PASSWORD_HASH
 ```
+
+---
+
+## MCP Server
+
+The job agent is also a [Model Context Protocol](https://modelcontextprotocol.io) server, so an assistant such as Claude Code or Claude Desktop can find, list and apply to jobs by calling it as a set of tools. It shares its core (`src/lib/agent/core.ts`) with the CLI, so both behave the same way.
+
+| Tool | What it does |
+| --- | --- |
+| `discover` | Run one search across the configured job boards; saves and scores new jobs |
+| `list_jobs` | List saved jobs, best match first, with their current status |
+| `apply` | Tailor a résumé and cover letter for one job, then fill in **and submit** the application |
+| `monitor_start` / `monitor_stop` / `monitor_status` | Search again on an interval and report new matches |
+| `sources` | List the available job boards |
+| `catalog_stats` | Count the company boards known per source |
+| `import_companies` | Look up company names on each ATS and add the boards it finds |
+
+Finish the [Quick Start](#quick-start) first, since the tools use the same database and `.env`. Then, in Claude Code:
+
+```bash
+claude mcp add job-agent -- npm --silent --prefix /absolute/path/to/Auto-Apply-AI run mcp
+```
+
+Or in Claude Desktop's config file:
+
+```json
+{
+  "mcpServers": {
+    "job-agent": {
+      "command": "npm",
+      "args": ["--silent", "--prefix", "/absolute/path/to/Auto-Apply-AI", "run", "mcp"]
+    }
+  }
+}
+```
+
+Keep `--silent`: the protocol runs over stdout, and npm's own output would corrupt it.
+
+> **`apply` sends a real application.** There is no approval step inside the tool, so keep your assistant's own confirmation prompt switched on for it. Check the result with `list_jobs`, which shows whether the job ended as `APPLIED` or `FAILED`.
 
 ---
 
@@ -246,7 +288,7 @@ The build emits a standalone server at `.next/standalone/server.js`.
 ## Project Structure
 
 ```
-ai-job-agent/
+Auto-Apply-AI/
 ├── config/              # Résumé facts (resume.json — gitignored; .example.json committed)
 ├── data/                # Company catalog + seed lists
 ├── docs/                # Architecture, function reference, multi-user spec
