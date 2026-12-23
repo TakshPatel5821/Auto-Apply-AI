@@ -7,8 +7,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
 
   // Native/binary packages that must stay external to the server bundle rather
-  // than being traced and inlined by the compiler.
-  serverExternalPackages: ["pdf-parse", "mammoth", "playwright"],
+  // than being traced and inlined by the compiler. exceljs is here because its
+  // unzipper dependency requires @aws-sdk/client-s3 only for S3 archives, which
+  // the bundler would otherwise fail to resolve.
+  serverExternalPackages: ["exceljs", "pdf-parse", "mammoth", "playwright"],
 
   // Don't advertise the framework to every caller.
   poweredByHeader: false,

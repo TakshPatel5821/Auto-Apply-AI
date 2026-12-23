@@ -22,7 +22,7 @@
   },
   "homepage": "https://github.com/TakshPatel5821/ai-job-agent#readme",
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=20.19.0",
     "npm": ">=10.0.0"
   },
   "scripts": {
@@ -70,7 +70,7 @@
     "lucide-react": "^0.460.0",
     "mammoth": "^1.8.0",
     "next": "^15.5.22",
-    "openai": "^4.71.1",
+    "openai": "^7.82.1",
     "pdf-parse": "^1.1.1",
     "playwright": "^1.49.0",
     "react": "^19.0.0",
@@ -80,7 +80,7 @@
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7",
     "uuid": "^11.0.3",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.6",
@@ -107,6 +107,11 @@
     "brace-expansion": "^5.0.8",
     "sharp": "^0.35.3",
     "dompurify": "^3.4.12",
-    "postcss": "^8.5.24"
+    "postcss": "^8.5.24",
+    "parse5": "^8.1.1",
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "$uuid"
+    }
   }
 }

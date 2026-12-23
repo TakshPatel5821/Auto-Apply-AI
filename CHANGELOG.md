@@ -84,6 +84,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Dependency updates that clear every critical advisory and most high ones: `next`,
+  `axios`, `adm-zip` and others within their ranges, `zod` 3 to 4, `openai` 4 to 7,
+  and overrides for `parse5` and exceljs's `unzipper` and `uuid`. Node 20.19 or newer
+  is now required. Still open: `domutils`, which cheerio needs at its current version.
 - Removed the hardcoded `AUTH_SECRET` fallback that allowed session forgery.
 - Upgraded `next`, `axios`, `adm-zip`, and `postcss`; removed dependencies
   carrying the high-severity `ws` advisories.
