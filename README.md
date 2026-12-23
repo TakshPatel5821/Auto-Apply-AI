@@ -20,6 +20,7 @@ A full-stack, **single-user, local-first** AI job-application assistant. It scra
 - [Quick Start](#quick-start)
 - [Configuration](#configuration)
 - [Commands](#commands)
+- [MCP Server](#mcp-server)
 - [Deployment](#deployment)
 - [Project Structure](#project-structure)
 - [Troubleshooting](#troubleshooting)
@@ -44,13 +45,6 @@ The run uses the placeholder résumé in `config/resume.example.json` and a samp
 | A fabricated skill is rejected | Apply with human handoff |
 | --- | --- |
 | ![Rejected fabrication](docs/images/rejected-fabrication.png) | ![Apply handoff](docs/images/apply-handoff.png) |
-
---- | --- |
-| _`docs/images/dashboard.png`_ | _`docs/images/jobs.png`_ |
-
-| Résumé diff | Apply run |
-| --- | --- |
-| _`docs/images/resume-diff.png`_ | _`docs/images/apply.png`_ |
 
 ---
 
@@ -212,9 +206,48 @@ npm run db:studio      # Prisma Studio
 npm run db:seed        # seed local user + defaults
 
 npm run agent          # CLI agent
-npm run mcp            # MCP server (stdio)
+npm run mcp            # MCP server (stdio) — see "MCP Server" below
 npm run auth:hash      # generate AUTH_PASSWORD_HASH
 ```
+
+---
+
+## MCP Server
+
+The job agent is also a [Model Context Protocol](https://modelcontextprotocol.io) server, so an assistant such as Claude Code or Claude Desktop can find, list and apply to jobs by calling it as a set of tools. It shares its core (`src/lib/agent/core.ts`) with the CLI, so both behave the same way.
+
+| Tool | What it does |
+| --- | --- |
+| `discover` | Run one search across the configured job boards; saves and scores new jobs |
+| `list_jobs` | List saved jobs, best match first, with their current status |
+| `apply` | Tailor a résumé and cover letter for one job, then fill in **and submit** the application |
+| `monitor_start` / `monitor_stop` / `monitor_status` | Search again on an interval and report new matches |
+| `sources` | List the available job boards |
+| `catalog_stats` | Count the company boards known per source |
+| `import_companies` | Look up company names on each ATS and add the boards it finds |
+
+Finish the [Quick Start](#quick-start) first, since the tools use the same database and `.env`. Then, in Claude Code:
+
+```bash
+claude mcp add job-agent -- npm --silent --prefix /absolute/path/to/Auto-Apply-AI run mcp
+```
+
+Or in Claude Desktop's config file:
+
+```json
+{
+  "mcpServers": {
+    "job-agent": {
+      "command": "npm",
+      "args": ["--silent", "--prefix", "/absolute/path/to/Auto-Apply-AI", "run", "mcp"]
+    }
+  }
+}
+```
+
+Keep `--silent`: the protocol runs over stdout, and npm's own output would corrupt it.
+
+> **`apply` sends a real application.** There is no approval step inside the tool, so keep your assistant's own confirmation prompt switched on for it. Check the result with `list_jobs`, which shows whether the job ended as `APPLIED` or `FAILED`.
 
 ---
 

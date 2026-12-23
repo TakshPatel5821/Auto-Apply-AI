@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- README section documenting the MCP server: its tools, client setup, and the fact
+  that `apply` submits without an approval step.
 - `config/resume.json` as the single source of truth for résumé facts, with a
   committed `config/resume.example.json` template and a validated loader
   (`src/lib/profile/resume-config.ts`). Personal data no longer lives in source.
