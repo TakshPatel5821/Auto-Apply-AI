@@ -52,6 +52,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
+          # Type checking needs more than Node's default of about 2 GB.
+          NODE_OPTIONS: --max-old-space-size=4096
           AUTH_SECRET: ci-build-only-secret-not-used-at-runtime-000000
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_agent
 
